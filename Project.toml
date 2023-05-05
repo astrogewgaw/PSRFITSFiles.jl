@@ -1,0 +1,7 @@
+name = "PSRFITSFiles"
+uuid = "b2219101-f339-4bd7-80a6-7e7fc27a2843"
+authors = ["Ujjwal Panda <ujjwalpanda97@gmail.com> and contributors"]
+version = "0.0.1"
+
+[compat]
+julia = "1.8"
