@@ -1,7 +1,23 @@
 name = "PSRFITSFiles"
-version = "0.0.1"
+version = "0.1.0"
 uuid = "b2219101-f339-4bd7-80a6-7e7fc27a2843"
 authors = ["Ujjwal Panda <ujjwalpanda97@gmail.com>"]
 
+[deps]
+FITSFiles = "358a0a88-3548-4ad6-b652-8bdbf64af8e5"
+Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
+OrderedCollections = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
+PackedIntegers = "7c0bfd36-8adf-4958-a1b0-362003732c56"
+TimeDomainRadioData = "05de5e89-5509-4d12-b219-f9b67abd371d"
+
+[sources]
+PackedIntegers = {path = "../PackedIntegers"}
+TimeDomainRadioData = {path = "../TimeDomainRadioData"}
+
 [compat]
-julia = "1.9"
+FITSFiles = "0.4"
+Logging = "1"
+OrderedCollections = "1"
+PackedIntegers = "0.1"
+TimeDomainRadioData = "0.1"
+julia = "1.10"
