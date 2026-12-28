@@ -16,13 +16,25 @@ export savepsrfits
 quietly(f) = with_logger(f, ConsoleLogger(stderr, Logging.Error))
 
 # Write the file at `path` with `f(tmp)`, atomically: to a temporary file next
-# to it, renamed over `path` once complete. On any error, nothing is left.
+# to it, renamed over `path` once complete. On any error, nothing is left. A
+# link is followed, and an existing file must be writable, and keeps its mode.
 function atomically(f, path::AbstractString)
-    tmp, io = mktemp(dirname(abspath(path)))
-    close(io)
+    ispath(path) && !isfile(path) && throw(ArgumentError("`$path` is not a file"))
+    exists = isfile(path)
+    # A rename would replace even a file that may not be written.
+    exists && close(open(path, "r+"))
+    target = path
+    for _ in 1:40  # As in Linux; ends a loop of links.
+        islink(target) || break
+        target = joinpath(dirname(target), readlink(target))
+    end
+    tmp = tempname(dirname(abspath(target)); cleanup = false)
     try
         f(tmp)
-        mv(tmp, path; force = true)
+        # FITSFiles makes the file anew, so its mode is set last.
+        exists && chmod(tmp, filemode(path) & 0o7777)
+        # Not `mv`, which first deletes what is there, even a directory.
+        Base.Filesystem.rename(tmp, target)
     catch
         rm(tmp; force = true)
         rethrow()

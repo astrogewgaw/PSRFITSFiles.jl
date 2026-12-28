@@ -64,6 +64,14 @@ const FOLD = "B1855+09.L-wide.PUPPI.11y.x.sum.sm"
             @test_throws DimensionMismatch savepsrfits(joinpath(dir, "bad.sf"), meta, data[:, :, 1:10])
             @test !isfile(joinpath(dir, "bad.sf"))
             @test_throws ArgumentError loadpsrfits(DynamicSpectrum, datafile(SEARCH))
+            # A directory is not replaced, and a file keeps its mode.
+            @test_throws ArgumentError savepsrfits(mkdir(joinpath(dir, "sub")), meta, data)
+            @test isdir(joinpath(dir, "sub"))
+            if !Sys.iswindows()
+                chmod(out, 0o640)
+                savepsrfits(out, meta, data)
+                @test filemode(out) & 0o777 == 0o640
+            end
         end
 
         @testset "Fold mode" begin
